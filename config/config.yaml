@@ -1,0 +1,60 @@
+# Configuration for Low-Light Multi-Task UNet Training
+
+dataset:
+  dark_path: "/path/to/lowlight/coco_final_dark"
+  normal_path: "/path/to/normal/coco_original"
+  segmentation_path: "/path/to/masks/coco_semantic_masks"
+  input_size: 224
+  num_workers: 8
+  prefetch_factor: 2
+
+training:
+  batch_size: 32
+  epochs: 1000
+  starting_epoch: 0
+  accumulation_steps: 8
+
+optimizer:
+  encoder_lr: 1.0e-6
+  decoder_lr: 1.0e-4
+  weight_decay: 1.0e-3
+
+scheduler:
+  type: "cosine"
+  T_max: 1000
+  eta_min: 1.0e-10
+
+losses:
+  ssim_weight: 0.84
+  mae_weight: 0.16
+  seg_dark_weight: 0.5
+  seg_normal_weight: 0.5
+  enh_dark_weight: 1.0
+  enh_normal_weight: 0.2
+
+model:
+  encoder_type: "resnet50"
+  encoder_pretrained: true
+  num_classes: 81
+  output_channels: 3
+
+early_stopping:
+  patience: 100
+  metric: "total_loss"
+
+device: "cuda:0"
+mixed_precision: true
+gradient_clipping:
+  enabled: true
+
+checkpoint:
+  save_dir: "./checkpoints"
+  save_frequency: 1
+  keep_last_k: 3
+
+logging:
+  log_dir: "./logs"
+  log_level: "INFO"
+  log_frequency: 100
+
+seed: 42
