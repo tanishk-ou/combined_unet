@@ -58,3 +58,11 @@ logging:
   log_frequency: 100
 
 seed: 42
+
+# Downstream evaluation (ELLAR action recognition)
+downstream:
+  num_classes: 12
+  aggregation: "attention"
+  head_type: "linear"
+  clip_length: 32
+  input_size: 224

@@ -264,18 +264,7 @@ dataset:
 - Increase `num_workers` if CPU is idle (check `nvidia-smi`)
 - Reduce if CPU usage is 100% and disk I/O is bottleneck
 
-### Distributed Training (Multi-GPU)
 
-For multiple GPUs, currently recommended approach:
-
-```bash
-# Use PyTorch's DistributedDataParallel
-python -m torch.distributed.launch \
-  --nproc_per_node=4 \
-  train.py --config config/config.yaml
-```
-
-*(Simple version in main script to be extended)*
 
 ## Evaluation During Training
 
@@ -300,34 +289,27 @@ checkpoint = {
 
 ### Post-Training Evaluation
 
-Create `evaluate.py`:
+Use the `Predictor` class from `inference.py`:
+
 ```python
-import torch
 from inference import Predictor
-from datasets import create_dataloader
 
-predictor = Predictor("checkpoints/best_model.pt")
+predictor = Predictor("checkpoints/ll_encoder_multi_task(299).pt")
+result = predictor.predict("dark_image.jpg")
 
-# Load validation set
-dataset, dataloader = create_dataloader(...)
+# result['enhanced_image']     -> (3, 224, 224) tensor in [0, 1]
+# result['segmentation_mask']  -> (224, 224) class indices
+# result['segmentation_prob']  -> (81, 224, 224) probabilities
+```
 
-# Compute metrics
-psnr_scores = []
-ssim_scores = []
+Or run from the command line:
 
-for batch in dataloader:
-    low_light, normal_light = batch[0], batch[1]
-    result = predictor.predict(low_light)
-
-    # Compute PSNR, SSIM vs normal_light
-    psnr = compute_psnr(result['enhanced'], normal_light)
-    ssim = compute_ssim(result['enhanced'], normal_light)
-
-    psnr_scores.append(psnr)
-    ssim_scores.append(ssim)
-
-print(f"Average PSNR: {np.mean(psnr_scores):.2f}")
-print(f"Average SSIM: {np.mean(ssim_scores):.4f}")
+```bash
+python inference.py \
+  --checkpoint "checkpoints/ll_encoder_multi_task(299).pt" \
+  --image dark_image.jpg \
+  --save_enhanced \
+  --save_mask
 ```
 
 ## Troubleshooting
@@ -445,33 +427,18 @@ Or use gradient checkpointing (check PyTorch docs).
 
 ## Saving Model for Production
 
-After training:
+After training, the best model is saved automatically:
 
 ```bash
-# Export best model
-cp checkpoints/best_model.pt production/model.pt
+# Best checkpoint is at:
+checkpoints/best_model.pt
 
-# Export with metadata
-python -c "
-import torch
-model = torch.load('checkpoints/best_model.pt')
-metadata = {
-    'architecture': 'CombinedUNetModel',
-    'encoder': 'ResNet50',
-    'decoder': 'Weight-sharing (shared blocks 1,3,5 + task-specific 2,4)',
-    'input_size': 224,
-    'num_classes': 81,
-}
-torch.save({'model': model, 'metadata': metadata}, 'production/model_with_meta.pt')
-"
+# Final model weights (after training completes):
+unet.pth          # Full model state dict
+encoder.pth       # Encoder backbone only (for downstream tasks)
 ```
 
-Convert to ONNX (optional):
-```bash
-python scripts/convert_onnx.py \
-  --checkpoint checkpoints/best_model.pt \
-  --output production/model.onnx
-```
+The encoder checkpoint can be used directly with the downstream video classifier -- see [ELLAR.md](ELLAR.md) for details.
 
 ---
 

@@ -74,6 +74,7 @@ packages = [
     "datasets",
     "losses",
     "train_utils",
+    "downstream",
     "tests",
 ]
 

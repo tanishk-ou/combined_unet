@@ -29,9 +29,6 @@ venv/
 .DS_Store
 
 # Project
-logs/
 predictions/
 data/
-*.pt
-*.pth
-!checkpoints/*.pt
+new_folder/

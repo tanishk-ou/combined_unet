@@ -1,6 +1,6 @@
 # Low-Light Multi-Task UNet
 
-A production-ready PyTorch implementation of a multi-task learning model for simultaneous **low-light image enhancement** and **semantic segmentation**.
+A modular PyTorch implementation of a multi-task learning system for simultaneous **low-light image enhancement** and **semantic segmentation**.
 
 ## Overview
 
@@ -166,6 +166,41 @@ Input (Low-light image, 224×224)
 - **Segmentation Head**: 81-class logits (COCO + background)
 - **Enhancement Head**: RGB image with Sigmoid activation
 
+## Downstream: ELLAR Action Recognition
+
+The encoder pretrained by this multi-task pipeline achieves **state-of-the-art results** on the [ELLAR](https://github.com/knu-vis/ELLAR) human action recognition benchmark (ACCV 2024), beating the DGAM baseline across all subsets — despite using:
+- No video-specific backbone (pure spatial ResNet50)
+- No Kinetics-400 pretraining
+- No gamma-based enhancement
+
+| Subset                     | Our Encoder (Top-1) | Our Encoder (Top-5) | DGAM (Top-1) | Improvement |
+|---------------------------|---------------------|---------------------|---------------|-------------|
+| Full Dataset              | **56.62%**          | 81.43%              | 38.42%        | +18.20%     |
+| Low-Light (LL)            | **88.11%**          | 99.20%              | 58.39%        | +29.72%     |
+| Extreme Low-Light (ELL)   | **23.19%**          | 62.57%              | 14.61%        | +8.58%      |
+
+### How It Works
+
+1. Train multi-task UNet on synthetically darkened COCO images (this repo)
+2. Extract the ResNet50 encoder backbone
+3. Wrap in `ResNetVideoClassifier` with learned temporal attention aggregation
+4. Fine-tune on ELLAR (12 action classes, 32 frames/clip, 224×224)
+
+```python
+from downstream import ResNetVideoClassifier
+from downstream.evaluate import load_classifier
+
+# Load the trained video classifier
+model = load_classifier(
+    "checkpoints/ellar/best_classifier_linear_attention.pt",
+    num_classes=12,
+    aggregation="attention",
+    device="cuda:0"
+)
+```
+
+For full details, training logs, and aggregation method comparison, see [ELLAR.md](docs/ELLAR.md)
+
 ## Training Details
 
 ### Loss Function
@@ -216,6 +251,10 @@ lowlight-multitask-unet/
 │   └── __init__.py           # Multi-task loss + adaptive grad clipping
 ├── train_utils/
 │   └── __init__.py           # Logging, checkpointing, seeding
+├── downstream/
+│   ├── __init__.py           # Downstream evaluation package
+│   ├── video_classifier.py   # ResNetVideoClassifier for action recognition
+│   └── evaluate.py           # ELLAR evaluation script
 ├── tests/
 │   ├── test_models.py        # Model architecture tests
 │   └── test_dataset.py       # Dataset loading tests
@@ -224,9 +263,16 @@ lowlight-multitask-unet/
 ├── docs/
 │   ├── ARCHITECTURE.md       # Model architecture details
 │   ├── TRAINING.md           # Training guide
-│   └── DATASET.md            # Dataset preparation guide
+│   ├── DATASET.md            # Dataset preparation guide
+│   └── ELLAR.md              # Downstream ELLAR evaluation guide
 ├── checkpoints/
-│   └── ll_encoder_multi_task(299).pt  # Pretrained weights
+│   ├── ll_encoder_multi_task(299).pt  # Multi-task UNet weights
+│   └── ellar/
+│       └── best_classifier_linear_attention.pt  # ELLAR classifier
+├── logs/
+│   ├── unet_pretraining.log           # UNet pretraining log (800 epochs)
+│   ├── ellar_training_attention.log   # ELLAR attention aggregation training log
+│   └── ellar_training_mean.log        # ELLAR mean aggregation training log
 ├── train.py                  # Main training script
 ├── inference.py              # Inference / prediction script
 ├── requirements.txt          # Dependencies
@@ -279,14 +325,7 @@ python -m pytest tests/ -v
 
 Apache License 2.0 — see [LICENSE](LICENSE) file
 
-## Contributing
 
-Contributions welcome! Please:
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/improvement`)
-3. Commit changes (`git commit -am 'Add feature'`)
-4. Push branch (`git push origin feature/improvement`)
-5. Open pull request
 
 ## Acknowledgments
 

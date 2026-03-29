@@ -73,76 +73,9 @@ print(f"Sampled {len(sample)} images to {dest_dir}")
 
 ## Step 2: Generate Low-Light Images
 
-Use the [lowlight-synthesis](https://github.com/tanishk-ou/lowlight-synthesis) pipeline.
+Use the [lowlight-synthesis](https://github.com/tanishk-ou/lowlight-synthesis) pipeline to darken the COCO images. Follow the instructions in that repository for setup and usage.
 
-### Setup lowlight-synthesis
-
-```bash
-# Clone repository
-git clone https://github.com/tanishk-ou/lowlight-synthesis.git
-cd lowlight-synthesis
-pip install -r requirements.txt
-```
-
-### Run Darkening Pipeline
-
-```python
-# darken_coco.py
-from lowlight_synthesis import (
-    StatisticalDarkening,
-    SensorSimulation,
-    PerceptualAdjustment
-)
-import os
-from PIL import Image
-import numpy as np
-from tqdm import tqdm
-
-source_dir = "data/images/train2014"
-output_dir = "data/coco_final_dark"
-os.makedirs(output_dir, exist_ok=True)
-
-# Initialize pipeline
-darkener = StatisticalDarkening(
-    illumination_factor=0.15,  # Darken to 15% brightness
-    add_noise=True
-)
-
-sensor_sim = SensorSimulation()
-perceptual = PerceptualAdjustment()
-
-# Process each image
-for filename in tqdm(os.listdir(source_dir)):
-    if not filename.endswith(('.jpg', '.png')):
-        continue
-
-    # Load image
-    img_path = os.path.join(source_dir, filename)
-    img = Image.open(img_path).convert('RGB')
-
-    # Apply darkening pipeline
-    img_np = np.array(img) / 255.0  # Convert to [0, 1]
-
-    # Step 1: Convert to raw
-    raw = sensor_sim.srgb_to_raw(img_np)
-
-    # Step 2: Add sensor noise
-    raw_noisy = sensor_sim.add_sensor_noise(raw)
-
-    # Step 3: Darken illumination
-    dark_img = darkener.darken(sensor_sim.raw_to_linear_rgb(raw_noisy))
-
-    # Step 4: Perceptual adjustments
-    final_img = perceptual.adjust(dark_img)
-
-    # Save
-    final_pil = Image.fromarray((final_img * 255).astype(np.uint8))
-    final_pil.save(os.path.join(output_dir, filename))
-
-print(f"Darkened {len(os.listdir(output_dir))} images to {output_dir}")
-```
-
-**Alternative**: Use precomputed darkening from the lowlight-synthesis repository.
+The output should be saved to `data/coco_final_dark/` with the same filenames as the originals.
 
 ## Step 3: Generate Segmentation Masks
 
