@@ -290,6 +290,28 @@ Contributions welcome! Please:
 
 ## Acknowledgments
 
+- UpProjection block from Laina et al., ["Deeper Depth Prediction with Fully Convolutional Residual Networks"](https://arxiv.org/abs/1606.00373) (3DV 2016)
 - ResNet50 architecture from [torchvision](https://pytorch.org/vision/)
 - Dataset darkening from [lowlight-synthesis](https://github.com/tanishk-ou/lowlight-synthesis)
-- Multi-task learning framework inspired by recent literature
+
+## Citation
+
+If you use this code or components such as the UpProjection block or multi-task learning, please cite:
+
+```bibtex
+@inproceedings{laina2016deeper,
+    title={Deeper depth prediction with fully convolutional residual networks},
+    author={Laina, Iro and Rupprecht, Christian and Belagiannis, Vasileios and Tombari, Federico and Navab, Nassir},
+    booktitle={3D Vision (3DV), 2016 Fourth International Conference on},
+    pages={239--248},
+    year={2016},
+    organization={IEEE}
+}
+
+@article{ruder2017overview,
+    title={An Overview of Multi-Task Learning in Deep Neural Networks},
+    author={Ruder, Sebastian},
+    journal={arXiv preprint arXiv:1706.05098},
+    year={2017}
+}
+```

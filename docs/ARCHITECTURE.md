@@ -243,6 +243,6 @@ Uses `torch.amp.autocast` for FP16 computations:
 ## References
 
 - **ResNet**: He et al., "Deep Residual Learning for Image Recognition" (2015)
-- **UNet**: Ronneberger et al., "U-Net: Convolutional Networks..." (2015)
-- **Multi-Task Learning**: Ruder, "An Overview of Multi-Task Learning..." (2017)
-- **UpProjection**: Inspired by super-resolution and depth estimation work
+- **UNet**: Ronneberger et al., "U-Net: Convolutional Networks for Biomedical Image Segmentation" (2015)
+- **UpProjection**: Laina et al., "Deeper Depth Prediction with Fully Convolutional Residual Networks" (2016)
+- **Multi-Task Learning**: Ruder, "An Overview of Multi-Task Learning in Deep Neural Networks" (2017)
