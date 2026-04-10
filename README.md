@@ -68,7 +68,7 @@ data/
 ### Dataset Preparation Guide
 
 For detailed dataset preparation, including:
-- How to darken images using the [lowlight-synthesis](https://github.com/tanishk-ou/lowlight-synthesis) pipeline
+- How to darken images using the [lowlight-synthesis](https://github.com/tanishkgopalani/lowlight-synthesis) pipeline
 - Converting COCO annotations to semantic masks
 - Interpolating masks to target resolution
 
